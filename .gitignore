@@ -1,0 +1,49 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+
+# design skill: restore the kit with `npx skills experimental_install` (skills-lock.json)
+/.claude/skills/
+/.taste-skill/
+
+# Local AI-tooling assets
+.agents/
+.env*
+
+# clerk configuration (can include secrets)
+/.clerk/
