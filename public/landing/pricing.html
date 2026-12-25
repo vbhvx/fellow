@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fellow pricing: no paid plans</title>
-<meta name="description" content="Fellow has no paid plans or seat fees. Host it yourself: one Docker Compose command starts PostgreSQL, two web servers, nginx and the worker.">
+<title>Fellow pricing: free and two paid plans</title>
+<meta name="description" content="Free plan plus Pro and Enterprise, differing by usage limits only. Billing in the app is simulated.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Fellow pricing: no paid plans">
-<meta property="og:description" content="Fellow has no paid plans or seat fees. Host it yourself: one Docker Compose command starts PostgreSQL, two web servers, nginx and the worker.">
+<meta property="og:title" content="Fellow pricing: free and two paid plans">
+<meta property="og:description" content="Free plan plus Pro and Enterprise, differing by usage limits only. Billing in the app is simulated.">
 <meta property="og:image" content="/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="shortcut icon" href="/icon.svg">
@@ -190,33 +190,32 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <h1 id="hero-h">Fellow pricing: <span class="hl">no paid plans</span></h1>
-        <p class="hero__lead">Fellow is not sold as a service and has no seat fees. One Docker Compose command starts PostgreSQL, two web servers behind nginx and the outbox worker.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="https://github.com/vbhvx/Fellow">Read the setup steps</a><a class="link" href="#run">See what it needs</a></div>
+        <h1 id="hero-h">Free to start, <span class="hl">two paid plans</span></h1>
+        <p class="hero__lead">Plans differ by usage limits only: boards, member seats, cards and API requests per day. Every feature is on every plan. Billing in the app is simulated, so no money moves.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/register?plan=free">Start free</a><a class="link" href="#plans">Compare plans</a></div>
       </div>
-      <div class="hero__media pcf span-6 start-7" role="img" aria-label="What running Fellow costs: no plan fee, no seat fee, your own server">
-        <div class="pc"><span class="lbl">Fellow</span>
-          <div class="row"><span>Paid plans</span><b>None</b></div>
-          <div class="row"><span>Seat fees</span><b>None</b></div>
-          <div class="row"><span>Hosting</span><b>Your server</b></div>
-          <div class="row"><span>Start</span><span class="acc">docker compose up</span></div>
+      <div class="hero__media pcf span-6 start-7" role="img" aria-label="Free plan limits: 10 boards, 10 seats, 500 cards, 5,000 API requests a day">
+        <div class="pc"><span class="lbl">Free plan</span>
+          <div class="row"><span>Boards</span><b>10</b></div>
+          <div class="row"><span>Member seats</span><b>10</b></div>
+          <div class="row"><span>Cards</span><b>500</b></div>
+          <div class="row"><span>API requests per day</span><b>5,000</b></div>
         </div>
       </div>
     </div></div>
   </section>
 
-  <section class="section" id="run" aria-labelledby="run-h">
+  <section class="section" id="plans" aria-labelledby="plans-h">
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-4">
-          <h2 id="run-h">What you need to run Fellow</h2>
-          <p class="muted">The Compose stack runs every part; you can also run them one by one.</p>
-          <p><a class="link" href="/guide">Read the docs</a></p>
+          <h2 id="plans-h">Pick a plan</h2>
+          <p class="muted">Choose one and sign up. The plan is applied when you finish setup, as a 14 day simulated trial for paid plans.</p>
         </div>
         <ul class="rows span-6 start-7">
-          <li><span class="rows__name">Docker Compose<small>PostgreSQL 16, two web servers, nginx and the worker</small></span></li>
-          <li><span class="rows__name">PostgreSQL 16<small>If you run the app without Docker</small></span></li>
-          <li><span class="rows__name">Sign-in<small>Built-in accounts, or Clerk if you set its keys</small></span></li>
+          <li><span class="rows__name">Free<small>$0. 10 boards, 10 seats, 500 cards, 5,000 API requests a day</small></span><a class="link" href="/register?plan=free">Choose Free</a></li>
+          <li><span class="rows__name">Pro<small>$19 a month. 100 boards, 100 seats, 25,000 cards, 250,000 API requests a day</small></span><a class="link" href="/register?plan=pro">Choose Pro</a></li>
+          <li><span class="rows__name">Enterprise<small>$79 a month. No limits on boards, seats, cards or API requests</small></span><a class="link" href="/register?plan=enterprise">Choose Enterprise</a></li>
         </ul>
       </div>
     </div>
@@ -227,12 +226,13 @@
       <div class="grid">
         <div class="span-5 stack-4">
           <h2 id="faq-h">Pricing questions</h2>
-          <p class="muted">What it costs to run Fellow.</p>
+          <p class="muted">What the plans change.</p>
           <p><a class="link" href="/contact">Contact the team</a></p>
         </div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Is there a hosted version of Fellow?</h3><p>No. Fellow runs on your own server.</p></div>
-          <div class="faq__item"><h3>Is there a limit on users or projects?</h3><p>Fellow sets no limit; your server and database do.</p></div>
+          <div class="faq__item"><h3>Is billing real?</h3><p>No. Cards and invoices are simulated. Nothing is charged.</p></div>
+          <div class="faq__item"><h3>What happens at a limit?</h3><p>Creating more boards, seats or cards is refused until you free space or change plan. Existing work is never removed.</p></div>
+          <div class="faq__item"><h3>Can I change or cancel later?</h3><p>Yes. Upgrade at any time, or cancel to move to Free at the end of the period.</p></div>
           <div class="faq__item"><h3>Can guests join for free?</h3><p>Yes. Guests are a role, not a paid seat.</p></div>
         </div>
       </div>

@@ -9,6 +9,8 @@ import { ErrorAlert } from '@/components/ErrorAlert';
 import { Modal, ModalActions } from '@/components/Modal';
 import { errorMessage } from '@/lib/api/client';
 import { organizationsApi, searchApi } from '@/lib/api/endpoints';
+import { accountApi, type Checklist } from '@/lib/api/account';
+import type { UsageSummary } from '@/lib/api/types';
 import type { ProjectSummary, SearchResults } from '@/lib/api/types';
 
 type AssignedTask = SearchResults['tasks'][number];
@@ -29,6 +31,8 @@ function DashboardContent() {
   const [currentOrgId, setCurrentOrgId] = useState<string | null>(orgParam);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [assignedTasks, setAssignedTasks] = useState<AssignedTask[]>([]);
+  const [checklist, setChecklist] = useState<Checklist | null>(null);
+  const [usage, setUsage] = useState<UsageSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +65,8 @@ function DashboardContent() {
         ]);
         if (!current) return;
         setCurrentOrgId(orgId);
+        organizationsApi.usage(orgId).then((u) => current && setUsage(u)).catch(() => {});
+        accountApi.checklist().then((c) => current && setChecklist(c)).catch(() => {});
         setProjects(orgProjects);
         setAssignedTasks(mine.tasks);
       } catch (err) {
@@ -165,6 +171,42 @@ function DashboardContent() {
               <AlertTriangle className="w-5 h-5" />
             </div>
           </div>
+        </div>
+
+        {/* Quick actions, launch checklist and plan usage */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <section aria-label="Quick actions" className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-2">
+            <h2 className="text-sm font-bold text-slate-900">Quick actions</h2>
+            <button onClick={() => setShowCreateModal(true)} className="block w-full text-left text-sm text-indigo-600 hover:underline">New project</button>
+            <Link href="/templates" className="block text-sm text-indigo-600 hover:underline">Browse templates</Link>
+            <Link href="/security" className="block text-sm text-indigo-600 hover:underline">Create an API key</Link>
+            <Link href="/help" className="block text-sm text-indigo-600 hover:underline">Get help</Link>
+          </section>
+          <section aria-label="Get started" className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-2">
+            <h2 className="text-sm font-bold text-slate-900">Get started{checklist ? ` (${checklist.completed}/${checklist.total})` : ''}</h2>
+            <ul className="space-y-1 text-sm">
+              {(checklist?.items ?? []).map((i) => (
+                <li key={i.id} className="flex items-center gap-2">
+                  <CheckCircle2 className={`w-4 h-4 ${i.done ? 'text-emerald-500' : 'text-slate-300'}`} />
+                  {i.done ? <span className="text-slate-400 line-through">{i.label}</span> : <Link href={i.href} className="text-slate-800 hover:text-indigo-600">{i.label}</Link>}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-label="Plan usage" className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-2">
+            <h2 className="text-sm font-bold text-slate-900">Plan usage{usage ? `: ${usage.plan.name}` : ''}</h2>
+            {usage && (['boards', 'members', 'cards', 'apiRequests'] as const).map((m) => {
+              const u = usage.metrics[m];
+              const pct = u.limit ? Math.min(100, Math.round((u.used / u.limit) * 100)) : 0;
+              return (
+                <div key={m} className="text-xs">
+                  <div className="flex justify-between text-slate-600"><span>{m === 'apiRequests' ? 'API requests today' : m}</span><span>{u.used.toLocaleString()} / {u.limit == null ? 'unlimited' : u.limit.toLocaleString()}</span></div>
+                  <div className="h-1.5 bg-slate-100 rounded"><div className="h-1.5 bg-indigo-500 rounded" style={{ width: `${pct}%` }} /></div>
+                </div>
+              );
+            })}
+            <Link href="/billing" className="text-xs text-indigo-600 hover:underline">Manage plan</Link>
+          </section>
         </div>
 
         {/* Projects Section */}

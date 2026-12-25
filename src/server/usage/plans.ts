@@ -51,3 +51,11 @@ export function currentPeriod(now = new Date()): { start: Date; end: Date } {
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
 }
+
+/** Simulated monthly prices in cents. No money moves anywhere; these only drive invoices and the pricing page. */
+export const PLAN_PRICES_CENTS: Record<PlanId, number> = { free: 0, pro: 1900, enterprise: 7900 };
+export const PLAN_TAGLINES: Record<PlanId, string> = {
+  free: 'For small teams getting started',
+  pro: 'For growing teams with many boards',
+  enterprise: 'No limits on boards, seats, cards or API calls',
+};

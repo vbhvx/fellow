@@ -144,3 +144,56 @@ export type TaskPriority = z.infer<typeof priority>;
 export type StatusCategory = z.infer<typeof statusCategory>;
 export type TaskListFilters = z.infer<typeof taskListQuerySchema>;
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
+
+// Account flow
+export const updateSettingsSchema = z.object({
+  name: z.string().trim().min(1).max(255).optional(),
+  language: z.enum(['en', 'es', 'fr', 'de']).optional(),
+  timeZone: z.string().trim().min(1).max(64).optional(),
+  notifications: z
+    .object({ taskAssigned: z.boolean().optional(), comments: z.boolean().optional(), digest: z.boolean().optional() })
+    .optional(),
+});
+
+export const onboardingStepSchema = z.discriminatedUnion('step', [
+  z.object({
+    step: z.literal(1),
+    name: z.string().trim().min(1, 'Name is required').max(255),
+    roleTitle: z.string().trim().min(1, 'Role is required').max(100),
+    company: z.string().trim().max(150).optional(),
+  }),
+  z.object({
+    step: z.literal(2),
+    useCase: z.enum(['software', 'marketing', 'operations', 'other']),
+    timeZone: z.string().trim().min(1).max(64),
+    language: z.enum(['en', 'es', 'fr', 'de']),
+    notifications: z.object({ taskAssigned: z.boolean(), comments: z.boolean(), digest: z.boolean() }),
+  }),
+  z.object({
+    step: z.literal(3),
+    organizationName: z.string().trim().min(1, 'Organization name is required').max(255),
+    projectName: z.string().trim().min(1, 'Project name is required').max(255),
+    templateId: z.string().trim().min(1).max(64),
+  }),
+]);
+
+export const planChoiceSchema = z.object({ plan: z.string().max(32) });
+export const confirmSchema = z.object({ confirm: z.string().max(255) });
+export const createApiKeySchema = z.object({ name: z.string().trim().min(1, 'Name is required').max(100) });
+export const changePlanSchema = z.object({ organizationId: z.string().min(1).max(64), plan: z.string().min(1).max(32) });
+export const organizationRefSchema = z.object({ organizationId: z.string().min(1).max(64) });
+export const addCardSchema = z.object({
+  number: z.string().min(12).max(24),
+  expMonth: z.number().int().min(1).max(12),
+  expYear: z.number().int().min(2000).max(2200),
+});
+export const createSupportThreadSchema = z.object({
+  subject: z.string().trim().min(3, 'Subject is required').max(200),
+  body: z.string().trim().min(1, 'Message is required').max(5000),
+});
+export const supportReplySchema = z.object({ body: z.string().trim().min(1, 'Message is required').max(5000) });
+export const supportStatusSchema = z.object({ status: z.enum(['open', 'closed']) });
+export const createFromTemplateSchema = z.object({
+  organizationId: z.string().min(1).max(64),
+  name: z.string().trim().min(1, 'Project name is required').max(255),
+});

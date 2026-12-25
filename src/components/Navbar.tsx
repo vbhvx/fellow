@@ -116,6 +116,19 @@ export function Navbar({ currentOrgId, realtimeStatus }: NavbarProps) {
             <span className="font-bold text-slate-900 text-lg hidden sm:inline tracking-tight">Fellow</span>
           </Link>
 
+          <nav aria-label="Sections" className="hidden lg:flex items-center gap-1 text-sm">
+            {[
+              ['/dashboard', 'Dashboard'],
+              ['/templates', 'Templates'],
+              ['/insights', 'Insights'],
+              ['/inbox', 'Inbox'],
+            ].map(([href, label]) => (
+              <Link key={href} href={currentOrgId && href === '/insights' ? `${href}?org=${currentOrgId}` : href} className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium">
+                {label}
+              </Link>
+            ))}
+          </nav>
+
           {/* Org Selector */}
           {organizations.length > 0 && (
             <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm">

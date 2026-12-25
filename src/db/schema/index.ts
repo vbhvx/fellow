@@ -14,6 +14,20 @@ import {
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
+export interface UserPrefs {
+  roleTitle?: string;
+  company?: string;
+  useCase?: string;
+  language?: string;
+  timeZone?: string;
+  notifications?: { taskAssigned?: boolean; comments?: boolean; digest?: boolean };
+  /** Plan picked on the pricing page before sign-up, applied when onboarding finishes. */
+  plan?: string;
+  /** Organization and project created by onboarding step 3, so a retry does not duplicate them. */
+  onboardingOrgId?: string;
+  onboardingProjectId?: string;
+}
+
 // 1. Users
 export const users = pgTable('users', {
   id: varchar('id', { length: 64 }).primaryKey(),
@@ -22,6 +36,13 @@ export const users = pgTable('users', {
   // Null for users who only authenticate through Clerk.
   passwordHash: varchar('password_hash', { length: 255 }),
   clerkId: varchar('clerk_id', { length: 64 }).unique(),
+  // Account flow (migration 0007). Identity itself (password, 2FA, sessions) lives in Clerk.
+  onboardingStep: integer('onboarding_step').default(1).notNull(),
+  onboardingCompletedAt: timestamp('onboarding_completed_at', { withTimezone: true }),
+  emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
+  deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  prefs: jsonb('prefs').$type<UserPrefs>().default({}).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
@@ -328,6 +349,105 @@ export const organizationUsageCounters = pgTable(
   (table) => ({
     pk: primaryKey({ columns: [table.organizationId, table.metric, table.periodStart] }),
   })
+);
+
+// 15. API keys (hashed at rest; the plain key is shown once)
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    userId: varchar('user_id', { length: 64 })
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    name: varchar('name', { length: 100 }).notNull(),
+    prefix: varchar('prefix', { length: 16 }).notNull(),
+    keyHash: varchar('key_hash', { length: 64 }).notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => ({ userIdx: index('api_keys_user_idx').on(table.userId) })
+);
+
+// 16. Simulated billing: subscription per organization, cards and invoices (no money moves)
+export const subscriptions = pgTable('subscriptions', {
+  organizationId: varchar('organization_id', { length: 64 })
+    .references(() => organizations.id, { onDelete: 'cascade' })
+    .primaryKey(),
+  ownerId: varchar('owner_id', { length: 64 })
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  plan: varchar('plan', { length: 32 }).default('free').notNull(),
+  status: varchar('status', { length: 16 }).default('active').notNull(),
+  cancelAtPeriodEnd: boolean('cancel_at_period_end').default(false).notNull(),
+  currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const paymentMethods = pgTable(
+  'payment_methods',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    userId: varchar('user_id', { length: 64 })
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    brand: varchar('brand', { length: 16 }).notNull(),
+    last4: varchar('last4', { length: 4 }).notNull(),
+    expMonth: integer('exp_month').notNull(),
+    expYear: integer('exp_year').notNull(),
+    isDefault: boolean('is_default').default(false).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({ userIdx: index('payment_methods_user_idx').on(table.userId) })
+);
+
+export const invoices = pgTable(
+  'invoices',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    organizationId: varchar('organization_id', { length: 64 })
+      .references(() => organizations.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: varchar('user_id', { length: 64 })
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    number: varchar('number', { length: 32 }).notNull().unique(),
+    plan: varchar('plan', { length: 32 }).notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    status: varchar('status', { length: 16 }).default('paid').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({ orgIdx: index('invoices_org_idx').on(table.organizationId, table.createdAt) })
+);
+
+// 17. Help and support threads
+export const supportThreads = pgTable(
+  'support_threads',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    userId: varchar('user_id', { length: 64 })
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    subject: varchar('subject', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).default('open').notNull(), // 'open' | 'closed'
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({ userIdx: index('support_threads_user_idx').on(table.userId, table.updatedAt) })
+);
+
+export const supportMessages = pgTable(
+  'support_messages',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    threadId: varchar('thread_id', { length: 64 })
+      .references(() => supportThreads.id, { onDelete: 'cascade' })
+      .notNull(),
+    author: varchar('author', { length: 16 }).default('user').notNull(),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({ threadIdx: index('support_messages_thread_idx').on(table.threadId, table.createdAt) })
 );
 
 // Relations

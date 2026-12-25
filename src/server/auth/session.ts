@@ -89,9 +89,19 @@ export async function getSessionFromRequest(request?: NextRequest): Promise<Sess
     }
   }
 
+  if (token?.startsWith('flw_')) {
+    // Personal API key: never falls through to the JWT or Clerk paths.
+    const { authenticateApiKey } = await import('./api-keys');
+    return authenticateApiKey(token);
+  }
+
   if (token) {
     const legacy = await verifySessionToken(token);
-    if (legacy) return legacy;
+    if (legacy) {
+      // A JWT outlives the account it was issued to; deleted or deactivated users must not pass.
+      const { activeUserExists } = await import('./api-keys');
+      return (await activeUserExists(legacy.userId)) ? legacy : null;
+    }
   }
 
   // Imported lazily so code paths that never see a Clerk session (tests, workers) don't load it.
